@@ -4,7 +4,7 @@ I built this project during my undergraduate studies to understand **how a neura
 
 I wrote the data generator, forward pass, sigmoid derivatives, backpropagation and gradient descent loop myself. NumPy provides array operations and Matplotlib draws the curves. Every layer and every parameter update is explicit in the Python source.
 
-**[Read the training loop](nerual%20network%20final.py#L72-L144)** · [Explore the generator](nerual%20network%20generate%20data.py) · [Read the project report](docs/report.md)
+**[Read the training loop](original-version/nerual%20network%20final.py#L72-L144)** · [Explore the generator](original-version/nerual%20network%20generate%20data.py) · [Read the project report](docs/undergraduate-project.md)
 
 ## The problem
 
@@ -24,35 +24,15 @@ Input          Hidden 1       Hidden 2       Hidden 3       Output
 
 | In the original script | What to look for |
 | --- | --- |
-| [Forward pass](nerual%20network%20final.py#L72-L96) | Each point becomes a column vector. Four matrix products produce a prediction. |
-| [Backward pass](nerual%20network%20final.py#L98-L104) | The chain rule carries the error back through all three hidden layers. |
-| [Weight and bias updates](nerual%20network%20final.py#L106-L120) | Each connection pairs a source activation with a destination error signal. |
-| [Full-batch step](nerual%20network%20final.py#L122-L144) | After 10,000 examples, the script averages the accumulated changes and updates all 271 parameters. |
+| [Forward pass](original-version/nerual%20network%20final.py#L72-L96) | Each point becomes a column vector. Four matrix products produce a prediction. |
+| [Backward pass](original-version/nerual%20network%20final.py#L98-L104) | The chain rule carries the error back through all three hidden layers. |
+| [Weight and bias updates](original-version/nerual%20network%20final.py#L106-L120) | Each connection pairs a source activation with a destination error signal. |
+| [Full-batch step](original-version/nerual%20network%20final.py#L122-L144) | After 10,000 examples, the script averages the accumulated changes and updates all 271 parameters. |
 
-## Returning to the project
+## Version 1 · Undergraduate implementation
 
-After some time away, I am revisiting this work. I wanted to keep the undergraduate code recognizable, including its original filenames, variable names, per-sample loops and plots. The generator is unchanged. The training script has **three corrections** to the backward pass, documented in the [report](docs/report.md#three-corrections).
+[Open the original files and run instructions](original-version/README.md) · [Follow one weight through backpropagation](docs/undergraduate-project.md#following-one-weight-backward)
 
-This is the starting point for future work. I want to keep the learning algorithm visible in the code as I make changes. For now, this repository contains just the manual implementation. One question worth revisiting is how to tell whether the network learned both sides of the surface when almost every point belongs to the same class.
+When I returned to this project, I found that three mistakes in the backward pass had gone unnoticed because all three hidden layers had the same width. I [corrected those expressions](docs/undergraduate-project.md#three-corrections) and kept the original loops, variable names and plots. This directory preserves that starting point for later comparisons.
 
-## Run locally
-
-Use Python 3 in a virtual environment from the repository root.
-
-```bash
-python -m pip install -r requirements.txt
-```
-
-**Set the file paths before running.** The archived scripts retain my original absolute Windows paths. In your working copy, create an empty `data` directory and use these same two paths in both scripts. The generator overwrites the files.
-
-| File path | Generator line | Training line |
-| --- | --- | --- |
-| `data/data_for_nerual_network_train2.json` | 39 | 11 |
-| `data/data_for_nerual_network_test2.json` | 44 | 14 |
-
-```bash
-python "nerual network generate data.py"
-python "nerual network final.py"
-```
-
-The generator draws fresh samples each run. Training makes ten million sample visits across ten runs. Close each Matplotlib plot to continue if your backend blocks. The last figure compares test accuracy across learning rates. See the [interpretation notes](docs/report.md#reading-the-plots) before drawing conclusions from that curve.
+One result made me want to look closer. In my saved test set, 1,965 of 2,000 points were above the surface. Always predicting “above” would score **98.25%** while missing every point below it. As I revisit the network, I want to measure what it learns on each side of the surface and keep each step of the calculation visible.

@@ -1,6 +1,6 @@
 # Undergraduate project report | Backpropagation by hand
 
-[Project overview](../README.md) · [Training script](../nerual%20network%20final.py) · [Generator](../nerual%20network%20generate%20data.py)
+[Project overview](../README.md) · [Training script](../original-version/nerual%20network%20final.py) · [Generator](../original-version/nerual%20network%20generate%20data.py)
 
 ## Why I built it
 
@@ -23,7 +23,7 @@ A point with $s<8$ receives label 0. A point with $s>8$ receives label 1. The ex
 | (4, 6, 3) | 5 | 0 |
 | (10, 10, 5) | 79 | 1 |
 
-After shuffling, the generator puts the first 2,000 records in the test set and the remaining records in the training set. Each JSON record contains a three-element coordinate list followed by its label. The generator has no fixed seed. The training script seeds NumPy at 20 for initialization.
+After shuffling, the generator puts the first 2,000 records in the test set and the remaining records in the training set. Each JSON record contains a three-element coordinate list followed by its label. The generator has no fixed seed. The two seed calls at the top of the archived training script are commented out. Fresh runs can start from different weights.
 
 ## Reading the variables
 
@@ -78,7 +78,7 @@ The code starts with target minus prediction. This accounts for the plus sign in
 
 ## Three corrections
 
-When I returned to the undergraduate script, I corrected only these expressions in the [backward pass](../nerual%20network%20final.py#L98-L112).
+When I returned to the undergraduate script, I corrected only these expressions in the [backward pass](../original-version/nerual%20network%20final.py#L98-L112).
 
 | Line | Correction | Reason |
 | ---: | --- | --- |
