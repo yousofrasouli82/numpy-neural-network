@@ -1,0 +1,49 @@
+# Development log
+
+[Project overview](../README.md) · [Undergraduate report](undergraduate-project.md) · [Run the revised scripts](../edited-version/README.md)
+
+## 01 — Preserving the undergraduate project
+
+I kept the two scripts together in [original-version](../original-version/) and marked that starting point with [v1.0.0](https://github.com/yousofrasouli82/numpy-neural-network/tree/v1.0.0). The [three backpropagation corrections](undergraduate-project.md#three-corrections) were already part of that snapshot.
+
+## 02 — Reading my own training loop again
+
+When I came back to the code, I had to look up what `n`, `v` and `A` meant. I had also used `i` for an experiment and then reused it for an entire training example. The hardest name to follow was `z`. It was a coordinate in the forward pass and later held the difference between two losses.
+
+I started with an [exact copy of the two scripts](https://github.com/yousofrasouli82/numpy-neural-network/commit/31c99e6801c0061eda636079262f0b462bd62353). That keeps the starting point available for comparison. In the working copy I changed the filenames, named the values by their roles and removed the unused loss difference.
+
+| Original | Working copy | Meaning |
+| --- | --- | --- |
+| `n`, `j`, `v` | `learning_rate`, `epoch`, `threshold` | Step size, pass through the training set and decision cutoff |
+| `i` | `experiment` or `point, label` | The experiment index or the contents of one record |
+| `node_hidden_layer_2` | `hidden_layer_2` | Activations leaving the second hidden layer |
+| `delta_node_hidden_layer_3` | `delta_hidden_layer_3` | Error signal arriving at the third hidden layer |
+| `delta_layer_weight_3` | `delta_weights_3` | Sum of proposed changes to the third weight matrix |
+| `A`, `mse` | `accuracy`, `mse_history` | Test accuracy and the training loss curve |
+
+### One connection I wanted to keep visible
+
+Compare [the original update](../original-version/nerual%20network%20final.py#L108) with [the revised loop](../edited-version/neural_network.py#L64-L99).
+
+```python
+delta_weights_3 += learning_rate * delta_hidden_layer_3.dot(hidden_layer_2.T)
+```
+
+The source neuron supplies its activation and the destination neuron supplies its error signal. I kept the four outer products separate so I can trace each layer by hand. The script still visits one point at a time and applies the average change only after the full training pass.
+
+### Running outside my original Windows directory
+
+Both scripts resolve the data folder relative to their own file. The generator creates it and writes `train.json` and `test.json`. The training script reads those same files. Each file closes when its `with` block ends.
+
+### Checking the change
+
+For this comparison only, I set the Python and NumPy random seeds to 20 before each corresponding run. I compared the original generator's in-memory split with the new JSON files, then ran the first learning rate (0.01) for one epoch in each script with plotting disabled. The checked-in scripts retain the original ten runs of 100 epochs.
+
+| Check | Result |
+| --- | --- |
+| Generated samples and order | Identical across 10,000 training and 2,000 test records |
+| First training MSE before the update | 0.6562502718103448 in both runs |
+| Updated weights and biases | All 271 values matched exactly |
+| Correct test predictions after one update | 32 of 2,000 in both runs |
+
+This checks that the edit preserved the calculation for one pass. The low score after one update says little about the final model. The next question is how often each class appears and what a constant prediction would score.

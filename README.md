@@ -36,3 +36,9 @@ Input          Hidden 1       Hidden 2       Hidden 3       Output
 When I returned to this project, I found that three mistakes in the backward pass had gone unnoticed because all three hidden layers had the same width. I [corrected those expressions](docs/undergraduate-project.md#three-corrections) and kept the original loops, variable names and plots. This directory preserves that starting point for later comparisons.
 
 One result made me want to look closer. In my saved test set, 1,965 of 2,000 points were above the surface. Always predicting “above” would score **98.25%** while missing every point below it. As I revisit the network, I want to measure what it learns on each side of the surface and keep each step of the calculation visible.
+
+## Revisiting the code · Stage 2
+
+[Run the revised scripts](edited-version/README.md) · [Read the development log](docs/development-log.md)
+
+I gave the variables clearer names and moved the data paths next to the scripts. The layer-by-layer calculations are still explicit. With identical inputs and starting weights, all 271 parameters matched the undergraduate version after one training pass.
