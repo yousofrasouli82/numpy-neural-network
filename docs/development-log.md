@@ -66,3 +66,20 @@ From the repository root, after generating the original data using the [archive 
 ```bash
 python edited-version/inspect_labels.py original-version/data/data_for_nerual_network_train2.json original-version/data/data_for_nerual_network_test2.json
 ```
+
+### Changing the sampling rule
+
+I kept the coordinate bounds and the equation. In the [manual sampling loop](../edited-version/generate_data.py), each accepted point still comes from three uniform draws. For a balanced split, I stop accepting a class once its quota fills and keep drawing points for the other class. For the natural test set, both quotas are disabled.
+
+| New split | Below | Above | Always predict above |
+| --- | ---: | ---: | ---: |
+| Training | 5,000 | 5,000 | 50.00% |
+| Validation | 1,000 | 1,000 | 50.00% |
+| Balanced test | 1,000 | 1,000 | 50.00% |
+| Natural test | 188 | 9,812 | 98.12% |
+
+I checked every label against the equation and found 24,000 distinct coordinate triples across the four files. The [run instructions](../edited-version/README.md) include commands to inspect each split.
+
+### What changed in training
+
+The learning-rate plot now uses validation data. The training script reads neither test file. I left the per-point forward pass, handwritten deltas and full-batch updates intact. In a one-epoch smoke test at a learning rate of 0.01 with NumPy seeded at 20, the validation loop counted all 2,000 examples. It classified 1,000 correctly. This checks that the new files work with the existing loop. The percentages in the table measure the constant rule, not a trained network.

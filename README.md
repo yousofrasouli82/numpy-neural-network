@@ -37,8 +37,8 @@ When I returned to this project, I found that three mistakes in the backward pas
 
 One result made me want to look closer. In my saved test set, 1,965 of 2,000 points were above the surface. Always predicting “above” would score **98.25%** while missing every point below it. As I revisit the network, I want to measure what it learns on each side of the surface and keep each step of the calculation visible.
 
-## Revisiting the code · Stage 2
+## Revisiting the code · Stage 3
 
 [Run the revised scripts](edited-version/README.md) · [Read the development log](docs/development-log.md)
 
-I gave the variables clearer names and moved the data paths next to the scripts. The layer-by-layer calculations are still explicit. With identical inputs and starting weights, all 271 parameters matched the undergraduate version after one training pass.
+I kept the point-by-point training loop and changed how I sample the two sides of the surface. The training and validation sets now contain equal numbers of points from each class. Two independent test sets keep separate questions open. Can the network recognize both sides equally well? How does it perform when points below the surface are rare?

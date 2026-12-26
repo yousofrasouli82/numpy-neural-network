@@ -9,8 +9,9 @@ data_folder = Path(__file__).resolve().parent / "data"
 with open(data_folder / "train.json", encoding="utf-8") as file:
     train = json.load(file)
 
-with open(data_folder / "test.json", encoding="utf-8") as file:
-    test = json.load(file)
+# Leave both validation sets untouched during the learning-rate sweep.
+with open(data_folder / "validation.json", encoding="utf-8") as file:
+    validation = json.load(file)
 
 accuracies = []
 learning_rates = []
@@ -101,7 +102,7 @@ for experiment in range(10):
     incorrect_predictions = 0
     threshold = 0.5
 
-    for point, label in test:
+    for point, label in validation:
         x, y, z = point
         input_layer = np.array([[x], [y], [z]])
         target = np.array([[label]])
@@ -122,8 +123,8 @@ for experiment in range(10):
             incorrect_predictions += 1
 
     print(f"Correct = {correct_predictions}, incorrect = {incorrect_predictions}")
-    accuracy = correct_predictions / len(test)
-    print(f"Accuracy = {accuracy}")
+    accuracy = correct_predictions / len(validation)
+    print(f"Validation accuracy = {accuracy}")
 
     plt.title(f"MSE per epoch, learning rate = {learning_rate}")
     plt.ylabel("MSE")
@@ -135,7 +136,7 @@ for experiment in range(10):
     learning_rate += 0.02
 
 plt.plot(learning_rates, accuracies)
-plt.title("Accuracy per learning rate")
-plt.ylabel("Accuracy")
+plt.title("Validation accuracy per learning rate")
+plt.ylabel("Validation accuracy")
 plt.xlabel("Learning rate")
 plt.show()

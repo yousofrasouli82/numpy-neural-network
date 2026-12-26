@@ -1,19 +1,26 @@
-# Revisiting the manual network
+# Manual network · Stage 3
 
-[Stage 2 notes and comparison](../docs/development-log.md) · [Undergraduate version](../original-version/)
-
-The generator and training loop still use the original sampling rule, sigmoid layers and full-batch updates. This stage makes the names easier to follow and removes the machine-specific paths.
+[Development log](../docs/development-log.md) · [Undergraduate version](../original-version/)
 
 ## Run from the repository root
 
-With a Python 3 virtual environment active, run these commands in order.
+With a Python 3 virtual environment active, run the following commands. If you used Stage 2, regenerate the data before training. Its old `test.json` file is no longer read.
 
 ```bash
 python -m pip install -r requirements.txt
 python edited-version/generate_data.py
+python edited-version/inspect_labels.py edited-version/data/train.json edited-version/data/validation.json
+python edited-version/inspect_labels.py edited-version/data/balanced_test.json edited-version/data/natural_test.json
 python edited-version/neural_network.py
 ```
 
-The [generator](generate_data.py) creates `edited-version/data/`. Running it again replaces `train.json` and `test.json` with a new random split. The [training script](neural_network.py) reads these files regardless of the working directory.
+The [generator](generate_data.py) writes four files into `edited-version/data/` and overwrites those files on each run. The [label counter](inspect_labels.py) shows how often a fixed prediction of class 1 would be right.
 
-Each of ten learning rates gets 100 epochs. Close each training plot to continue if Matplotlib waits for input. The final plot shows test accuracy. Initial weights vary across runs and the classes can be highly imbalanced, so use this plot with care.
+| File | Points | Seed | Purpose |
+| --- | ---: | ---: | --- |
+| train.json | 10,000 | 20 | Learn from equal numbers above and below |
+| validation.json | 2,000 | 21 | Compare learning rates on a balanced split |
+| balanced_test.json | 2,000 | 22 | Reserve equal numbers of both classes for final evaluation |
+| natural_test.json | 10,000 | 23 | Reserve a uniform sample of the original cube for final evaluation |
+
+The [training script](neural_network.py) still performs 100 full-batch updates for each of ten rates. Close each training plot to continue if Matplotlib waits for input. The final plot now shows validation accuracy. The initial weights still vary between runs, so the curve cannot isolate the effect of learning rate yet.
