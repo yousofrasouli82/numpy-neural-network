@@ -47,3 +47,22 @@ For this comparison only, I set the Python and NumPy random seeds to 20 before e
 | Correct test predictions after one update | 32 of 2,000 in both runs |
 
 This checks that the edit preserved the calculation for one pass. The low score after one update says little about the final model. The next question is how often each class appears and what a constant prediction would score.
+
+## 03 — Why 98.25% accuracy was misleading
+
+I went back to the two JSON files I had saved during my undergraduate project. Before training anything, I asked what would happen if I answered “above” for every point.
+
+| Saved split | Below (0) | Above (1) | Always predict above |
+| --- | ---: | ---: | ---: |
+| Training | 186 | 9,814 | 98.14% |
+| Test | 35 | 1,965 | 98.25% |
+
+That simple rule misses all 35 points below the surface. The geometry explains the skew. Even at the lowest sampled height, $z=-10$, a point below the surface must fall inside a disk of radius $\sqrt{18}$ around $(3,5)$. That disk shrinks as the height increases and disappears at $z=8$.
+
+I added [a short label counter](../edited-version/inspect_labels.py) to measure this baseline directly. It divides the number of points labeled 1 by the total number of points. The original JSON files are local, and the original generator has no fixed seed. Running it again will produce different counts.
+
+From the repository root, after generating the original data using the [archive instructions](../original-version/README.md), run:
+
+```bash
+python edited-version/inspect_labels.py original-version/data/data_for_nerual_network_train2.json original-version/data/data_for_nerual_network_test2.json
+```
