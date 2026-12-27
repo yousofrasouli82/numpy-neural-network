@@ -6,6 +6,12 @@ I wrote the data generator, forward pass, sigmoid derivatives, backpropagation a
 
 **[Read the training loop](original-version/nerual%20network%20final.py#L72-L144)** · [Explore the generator](original-version/nerual%20network%20generate%20data.py) · [Read the project report](docs/undergraduate-project.md)
 
+## Example output
+
+![How sampling changes the training problem](docs/output-preview.svg)
+
+The balanced training split (seed 20) and natural test split (seed 23) come from [generate_data.py](edited-version/generate_data.py). These are label counts, not model predictions.
+
 ## The problem
 
 Given three coordinates, predict whether the point lies above or below a curved surface.
