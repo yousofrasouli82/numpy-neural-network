@@ -37,8 +37,8 @@ When I returned to this project, I found that three mistakes in the backward pas
 
 One result made me want to look closer. In my saved test set, 1,965 of 2,000 points were above the surface. Always predicting “above” would score **98.25%** while missing every point below it. As I revisit the network, I want to measure what it learns on each side of the surface and keep each step of the calculation visible.
 
-## Revisiting the code · Stage 3
+## Revisiting the code · Stage 4
 
 [Run the revised scripts](edited-version/README.md) · [Read the development log](docs/development-log.md)
 
-I kept the point-by-point training loop and changed how I sample the two sides of the surface. The training and validation sets now contain equal numbers of points from each class. Two independent test sets keep separate questions open. Can the network recognize both sides equally well? How does it perform when points below the surface are rare?
+After balancing the training data, I checked what the first hidden layer sees. With the same starting weights, standardizing the coordinates reduced the share of first-layer sigmoid outputs near 0 or 1 from 62.54% to 4.26% in one controlled check. The [training script](edited-version/neural_network.py) now computes the scale of each coordinate from training points alone and reuses it for validation.

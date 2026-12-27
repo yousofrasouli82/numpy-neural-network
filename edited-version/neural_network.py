@@ -9,7 +9,7 @@ data_folder = Path(__file__).resolve().parent / "data"
 with open(data_folder / "train.json", encoding="utf-8") as file:
     train = json.load(file)
 
-# Leave both validation sets untouched during the learning-rate sweep.
+# Leave both test sets untouched during the learning-rate sweep.
 with open(data_folder / "validation.json", encoding="utf-8") as file:
     validation = json.load(file)
 
@@ -20,6 +20,36 @@ learning_rates = []
 def sigmoid(x):
     return 1 / (1 + np.exp(-x))
 
+
+def training_statistics(train):
+    x_train = [point[0] for point, target in train]
+    y_train = [point[1] for point, target in train]
+    z_train = [point[2] for point, target in train]
+
+    mean_x, std_x = np.mean(x_train), np.std(x_train)
+    mean_y, std_y = np.mean(y_train), np.std(y_train)
+    mean_z, std_z = np.mean(z_train), np.std(z_train)
+    if std_x == 0 or std_y == 0 or std_z == 0:
+        raise ValueError("Each training coordinate must have nonzero variance.")
+    return mean_x, std_x, mean_y, std_y, mean_z, std_z
+
+
+def standardize(dataset, statistics):
+    mean_x, std_x, mean_y, std_y, mean_z, std_z = statistics
+    samples = []
+    for point, target in dataset:
+        x = (point[0] - mean_x) / std_x
+        y = (point[1] - mean_y) / std_y
+        z = (point[2] - mean_z) / std_z
+        input_layer = np.array([[x], [y], [z]])
+        samples.append((input_layer, target))
+    return samples
+
+
+# Keep validation points in the same coordinate system as training points.
+statistics = training_statistics(train)
+train = standardize(train, statistics)
+validation = standardize(validation, statistics)
 
 learning_rate = 0.01
 
@@ -50,9 +80,7 @@ for experiment in range(10):
         delta_biases_4 = np.zeros((1, 1))
 
         # Keep the weights fixed while accumulating one full epoch of updates.
-        for point, label in train:
-            x, y, z = point
-            input_layer = np.array([[x], [y], [z]])
+        for input_layer, label in train:
             target = np.array([[label]])
 
             # Forward pass
@@ -102,9 +130,7 @@ for experiment in range(10):
     incorrect_predictions = 0
     threshold = 0.5
 
-    for point, label in validation:
-        x, y, z = point
-        input_layer = np.array([[x], [y], [z]])
+    for input_layer, label in validation:
         target = np.array([[label]])
 
         hidden_layer_1 = sigmoid(weights_1.dot(input_layer) + biases_1)

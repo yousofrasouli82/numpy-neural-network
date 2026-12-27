@@ -83,3 +83,32 @@ I checked every label against the equation and found 24,000 distinct coordinate 
 ### What changed in training
 
 The learning-rate plot now uses validation data. The training script reads neither test file. I left the per-point forward pass, handwritten deltas and full-batch updates intact. In a one-epoch smoke test at a learning rate of 0.01 with NumPy seeded at 20, the validation loop counted all 2,000 examples. It classified 1,000 correctly. This checks that the new files work with the existing loop. The percentages in the table measure the constant rule, not a trained network.
+
+## 04 — Standardizing the input coordinates
+
+I wanted to see how often the first layer started with very small sigmoid derivatives. For a sigmoid output $a$, the derivative is $a(1-a)$. When the output falls below 0.01 or above 0.99, that derivative is less than 0.0099.
+
+### What changed
+
+In [the training script](../edited-version/neural_network.py), `training_statistics` calculates a mean and population standard deviation for each axis. In `standardize`, I explicitly transform x, y and z before building the input column for each point.
+
+```python
+x = (point[0] - mean_x) / std_x
+y = (point[1] - mean_y) / std_y
+z = (point[2] - mean_z) / std_z
+```
+
+I use the training statistics again for validation. This keeps a given point at the same coordinates in both sets and prevents validation data from influencing the training transformation. The three hidden layers, the per-sample backward pass and the full-batch updates are unchanged.
+
+### What I checked
+
+For this comparison only, I set NumPy's random seed to 20 and drew the four weight matrices followed by the first bias vector in the script's original order. Before training, I passed the same 10,000 training points through the same ten first-layer neurons twice.
+
+| Input | Activations below 0.01 or above 0.99 | Share |
+| --- | ---: | ---: |
+| Raw coordinates | 62,543 of 100,000 | 62.54% |
+| Standardized coordinates | 4,260 of 100,000 | 4.26% |
+
+All three training axes had means within 0.000000000001 of zero and standard deviations of one to the same tolerance. I checked the 2,000 validation points against the training transformation and confirmed that all labels were unchanged. A constant training coordinate raises an error before division.
+
+A one-epoch check at learning rate 0.01 classified 1,000 of 2,000 validation points correctly, the same count as in Stage 3. The table measures first-layer saturation at initialization. It does not establish an improvement in classification accuracy.
