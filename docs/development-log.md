@@ -112,3 +112,20 @@ For this comparison only, I set NumPy's random seed to 20 and drew the four weig
 All three training axes had means within 0.000000000001 of zero and standard deviations of one to the same tolerance. I checked the 2,000 validation points against the training transformation and confirmed that all labels were unchanged. A constant training coordinate raises an error before division.
 
 A one-epoch check at learning rate 0.01 classified 1,000 of 2,000 validation points correctly, the same count as in Stage 3. The table measures first-layer saturation at initialization. It does not establish an improvement in classification accuracy.
+
+## 05 — Starting weights and biases
+
+After scaling the coordinates, I checked the next operation in the [training loop](../edited-version/neural_network.py). A first-layer neuron receives three inputs, while an output neuron receives ten. Previously both layers drew weights with a standard deviation of one.
+
+I used Xavier normal initialization for each of the four matrices. For the first layer, the factor is `sqrt(2 / (3 + 10))`. The two middle layers use `sqrt(2 / 20)` and the output uses `sqrt(2 / 11)`. Each neuron already has its own random weights, so I started all 31 biases at zero. The forward pass and handwritten updates are unchanged.
+
+### Initialization check
+
+I repeated the Stage 4 check with NumPy seed 20, the same standardized training points and the same threshold. I counted first-layer sigmoid outputs below 0.01 or above 0.99 before the first update.
+
+| Initialization | Near either endpoint out of 100,000 |
+| --- | ---: |
+| Standard normal weights and random biases | 4,260 |
+| Xavier normal weights and zero biases | 4 |
+
+Both the weight scale and the biases changed, so the count reflects their combined effect. I also checked all four weight matrices against independently scaled draws and all four bias vectors against zero. After one full-batch update at learning rate 0.01, all 271 parameters were finite and the model classified 1,000 of 2,000 validation points correctly. Fewer saturated activations did not improve that first validation score.

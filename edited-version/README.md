@@ -1,4 +1,4 @@
-# Manual network · Stage 4
+# Manual network · Stage 5
 
 [Development log](../docs/development-log.md) · [Undergraduate version](../original-version/)
 
@@ -7,6 +7,10 @@
 The [training script](neural_network.py) computes the mean and population standard deviation of each coordinate once, using only the training set. It subtracts the mean and divides by the standard deviation for each axis, then builds the same three-row input column for each point. Validation uses those same six numbers. Raw JSON files and labels stay unchanged.
 
 If you already generated the four Stage 3 files, you can run the training script directly.
+
+## Starting weights
+
+Each layer draws standard normal weights and multiplies them by `sqrt(2 / (fan_in + fan_out))`. All biases start at zero. The four weight matrices and four bias vectors are still written out individually.
 
 ## Run from the repository root
 

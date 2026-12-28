@@ -56,15 +56,16 @@ learning_rate = 0.01
 for experiment in range(10):
     mse_history = []
 
-    weights_1 = np.random.randn(10, 3)
-    weights_2 = np.random.randn(10, 10)
-    weights_3 = np.random.randn(10, 10)
-    weights_4 = np.random.randn(1, 10)
+    # Xavier normal initialization uses the input and output widths of each layer.
+    weights_1 = np.random.randn(10, 3) * np.sqrt(2 / (3 + 10))
+    weights_2 = np.random.randn(10, 10) * np.sqrt(2 / (10 + 10))
+    weights_3 = np.random.randn(10, 10) * np.sqrt(2 / (10 + 10))
+    weights_4 = np.random.randn(1, 10) * np.sqrt(2 / (10 + 1))
 
-    biases_1 = np.random.randn(10, 1)
-    biases_2 = np.random.randn(10, 1)
-    biases_3 = np.random.randn(10, 1)
-    biases_4 = np.random.randn(1, 1)
+    biases_1 = np.zeros((10, 1))
+    biases_2 = np.zeros((10, 1))
+    biases_3 = np.zeros((10, 1))
+    biases_4 = np.zeros((1, 1))
 
     for epoch in range(100):
         sum_squared_error = 0
