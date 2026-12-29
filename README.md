@@ -6,7 +6,15 @@ I wrote the data generator, forward pass, sigmoid derivatives, backpropagation a
 
 **[Read the training loop](original-version/nerual%20network%20final.py#L72-L144)** · [Explore the generator](original-version/nerual%20network%20generate%20data.py) · [Read the project report](docs/undergraduate-project.md)
 
-## Example output
+## 3D decision boundary
+
+[![The true paraboloid in blue, the learned decision boundary in orange, and an overlay of both](docs/decision_boundary.png)](docs/decision_boundary.png)
+
+The blue surface comes from the equation that labels the points. The orange dots show where the network's output crosses 0.5. The overlay on the right lets you compare the two.
+
+*Preview from my local version. The plotting code is planned for Stage 11.*
+
+## Class distribution
 
 ![How sampling changes the training problem](docs/output-preview.svg)
 
