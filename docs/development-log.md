@@ -129,3 +129,20 @@ I repeated the Stage 4 check with NumPy seed 20, the same standardized training 
 | Xavier normal weights and zero biases | 4 |
 
 Both the weight scale and the biases changed, so the count reflects their combined effect. I also checked all four weight matrices against independently scaled draws and all four bias vectors against zero. After one full-batch update at learning rate 0.01, all 271 parameters were finite and the model classified 1,000 of 2,000 validation points correctly. Fewer saturated activations did not improve that first validation score.
+
+### Reproducing the Xavier checks
+
+I moved the four explicit weight draws and four zero bias vectors into [initial_parameters](../edited-version/initialization.py) so I could test them without loading data or starting training. The training loop still uses NumPy's current random stream. The [tests](../edited-version/test_initialization.py) use a separate stream seeded at 20.
+
+From the repository root, run `python -m unittest discover -s edited-version -p test_initialization.py -v`.
+
+The tests compare each matrix with a seeded normal draw at the expected scale, check all four bias vectors and measure the distribution across 1,000 initializations. The distribution check allows a deviation of 5% of the target standard deviation for both the mean and the standard deviation.
+
+| Matrix | Target standard deviation | Measured |
+| --- | ---: | ---: |
+| W1 | 0.3922 | 0.3940 |
+| W2 | 0.3162 | 0.3169 |
+| W3 | 0.3162 | 0.3160 |
+| W4 | 0.4264 | 0.4310 |
+
+All three tests passed. I also ran the previous and revised training loops for one epoch with seed 20 and learning rate 0.01. All 271 updated parameters matched exactly.

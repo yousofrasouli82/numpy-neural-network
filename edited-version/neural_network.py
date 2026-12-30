@@ -4,6 +4,8 @@ from pathlib import Path
 import numpy as np
 import matplotlib.pyplot as plt
 
+from initialization import initial_parameters
+
 
 data_folder = Path(__file__).resolve().parent / "data"
 with open(data_folder / "train.json", encoding="utf-8") as file:
@@ -56,16 +58,8 @@ learning_rate = 0.01
 for experiment in range(10):
     mse_history = []
 
-    # Xavier normal initialization uses the input and output widths of each layer.
-    weights_1 = np.random.randn(10, 3) * np.sqrt(2 / (3 + 10))
-    weights_2 = np.random.randn(10, 10) * np.sqrt(2 / (10 + 10))
-    weights_3 = np.random.randn(10, 10) * np.sqrt(2 / (10 + 10))
-    weights_4 = np.random.randn(1, 10) * np.sqrt(2 / (10 + 1))
-
-    biases_1 = np.zeros((10, 1))
-    biases_2 = np.zeros((10, 1))
-    biases_3 = np.zeros((10, 1))
-    biases_4 = np.zeros((1, 1))
+    (weights_1, weights_2, weights_3, weights_4,
+     biases_1, biases_2, biases_3, biases_4) = initial_parameters()
 
     for epoch in range(100):
         sum_squared_error = 0
